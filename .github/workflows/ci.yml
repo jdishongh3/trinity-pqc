@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler:
+          - { name: "GCC", cxx: "g++" }
+          - { name: "Clang", cxx: "clang++" }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compiler version & OpenSSL check
+        run: |
+          ${{ matrix.compiler.cxx }} --version
+          openssl version || true
+
+      - name: Build & verify zero external crypto library linkage
+        run: |
+          make CXX=${{ matrix.compiler.cxx }} build
+          ls -lh trinity-pqc
+          ! ldd trinity-pqc | grep -iE 'ssl|crypto|oqs|sodium|mbed|wolf'
+
+      - name: Run full unit, protocol & PQ-PKI test suite (Release -O3)
+        run: make CXX=${{ matrix.compiler.cxx }} test
+
+      - name: Run full test suite under AddressSanitizer + UndefinedBehaviorSanitizer
+        run: make CXX=${{ matrix.compiler.cxx }} asan
+
+      - name: Run 16-Attack PQ-Trinity Chaos Suite & Benchmarks
+        run: |
+          ./trinity-pqc chaos --report /tmp/trinity_ci_report.html
+          ./trinity-pqc bench

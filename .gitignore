@@ -1,0 +1,9 @@
+/trinity-pqc
+/trinity-pqc-*
+/test_trinity*
+*.o
+*.d
+*.pem
+*.der
+*.sig
+*.bin

@@ -1,0 +1,5 @@
+include/**/*.hpp linguist-language=C++
+src/**/*.cpp linguist-language=C++
+tests/**/*.cpp linguist-language=C++
+docs/** linguist-documentation
+Makefile linguist-documentation

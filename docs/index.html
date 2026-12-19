@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>trinity-pqc — Complete NIST Post-Quantum Trinity (FIPS 202/203/204/205), PQ-PKI &amp; PQ-TLS 1.3 in Pure C++20</title>
+<meta name="description" content="100% Pure Zero-Dependency Modern C++20 implementation of all three finalized NIST PQC standards (FIPS 203 ML-KEM-768, FIPS 204 ML-DSA-65, FIPS 205 SLH-DSA-SHAKE-128f), native PQ X.509v3 PKI, live TCP PQ-TLS 1.3, and rdtscp Dudect — verified 4/4 bilaterally against OpenSSL 3.6.5." />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareSourceCode",
+  "name": "trinity-pqc",
+  "codeRepository": "https://github.com/jdishongh3/trinity-pqc",
+  "programmingLanguage": "C++",
+  "license": "https://opensource.org/licenses/MIT",
+  "author": {
+    "@type": "Person",
+    "name": "Jacob William Dishongh",
+    "url": "https://github.com/jdishongh3"
+  },
+  "description": "Zero-dependency Pure Modern C++20 implementation of NIST FIPS 202 Keccak, FIPS 203 ML-KEM-768, FIPS 204 ML-DSA-65, FIPS 205 SLH-DSA-SHAKE-128f, RFC 7748 X25519, RFC 8439 ChaCha20-Poly1305, ASN.1 DER PQ X.509v3 PKI, live TCP PQ-TLS 1.3, and hardware rdtscp Dudect."
+}
+</script>
+<style>
+:root{
+  --bg:#050811;--surface:#0c1322;--border:#1e293b;
+  --text:#e2e8f0;--muted:#94a3b8;--cyan:#38bdf8;--violet:#a78bfa;
+  --green:#10b981;--amber:#f59e0b;--rose:#f43f5e;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:radial-gradient(circle at 20% 0%,#121d38 0%,var(--bg) 52%);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.6;}
+.wrap{max-width:1140px;margin:0 auto;padding:2.2rem 1.4rem 4.5rem;}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding-bottom:1.4rem;border-bottom:1px solid var(--border);margin-bottom:2.3rem;}
+.brand{font-family:'JetBrains Mono',Consolas,monospace;font-weight:700;font-size:1.05rem;color:#fff;}
+.brand span{color:var(--cyan);}
+.nav-links{display:flex;gap:.85rem;flex-wrap:wrap;font-size:.86rem;}
+.nav-links a{color:var(--muted);text-decoration:none;padding:.35rem .7rem;border-radius:8px;border:1px solid transparent;transition:.15s;}
+.nav-links a:hover{color:#fff;border-color:var(--border);background:var(--surface);}
+.eyebrow{display:inline-flex;align-items:center;gap:.45rem;font-family:monospace;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--cyan);background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.28);padding:.28rem .7rem;border-radius:999px;}
+h1{font-size:clamp(2rem,4.2vw,3.05rem);line-height:1.12;letter-spacing:-.03em;margin:1rem 0 .85rem;max-width:940px;}
+.grad{background:linear-gradient(95deg,#38bdf8,#a78bfa,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.lead{color:var(--muted);font-size:1.04rem;max-width:850px;margin:0 0 1.7rem;}
+.cta-row{display:flex;gap:.85rem;flex-wrap:wrap;margin-bottom:2.3rem;}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.72rem 1.2rem;border-radius:10px;font-weight:600;font-size:.9rem;text-decoration:none;transition:.16s;}
+.btn-primary{background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;border:1px solid rgba(125,211,252,.35);box-shadow:0 8px 26px rgba(2,132,199,.25);}
+.btn-primary:hover{transform:translateY(-1px);filter:brightness(1.08);}
+.btn-sec{background:var(--surface);color:var(--text);border:1px solid var(--border);}
+.btn-sec:hover{border-color:var(--cyan);color:#fff;}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:.9rem;margin-bottom:2.6rem;}
+.kpi{background:rgba(12,19,34,.92);border:1px solid var(--border);border-radius:12px;padding:1rem 1.1rem;}
+.kpi .lbl{font-family:monospace;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+.kpi .val{font-family:monospace;font-size:1.32rem;font-weight:700;margin-top:.22rem;color:var(--green);}
+.kpi .val.cyan{color:var(--cyan);}.kpi .val.violet{color:var(--violet);}
+.kpi .sub{font-size:.75rem;color:var(--muted);margin-top:.15rem;}
+h2{font-size:1.32rem;letter-spacing:-.015em;margin:2.4rem 0 1rem;display:flex;align-items:center;gap:.6rem;}
+h2::after{content:"";flex:1;height:1px;background:var(--border);}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:1rem;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem 1.3rem;}
+.card .tag{font-family:monospace;font-size:.7rem;text-transform:uppercase;color:var(--cyan);letter-spacing:.06em;}
+.card h3{margin:.35rem 0 .5rem;font-size:1.05rem;color:#fff;}
+.card p{margin:0;color:var(--muted);font-size:.89rem;}
+.card code{font-family:'JetBrains Mono',Consolas,monospace;font-size:.79rem;color:#7dd3fc;}
+.arch-box{background:#070c16;border:1px solid var(--border);border-radius:14px;padding:1.2rem;overflow-x:auto;font-family:'JetBrains Mono',Consolas,monospace;font-size:.8rem;line-height:1.55;color:#cbd5e1;}
+.tbl-wrap{width:100%;overflow-x:auto;border-radius:12px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;background:var(--surface);font-size:.85rem;}
+th,td{padding:.62rem .8rem;text-align:left;border-bottom:1px solid #162033;}
+th{font-family:monospace;font-size:.72rem;text-transform:uppercase;color:var(--muted);background:#09101d;white-space:nowrap;}
+td code{font-family:'JetBrains Mono',Consolas,monospace;font-size:.79rem;color:#7dd3fc;}
+.footer{margin-top:3.2rem;padding-top:1.4rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;color:var(--muted);font-size:.84rem;}
+.footer a{color:var(--cyan);text-decoration:none;}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="nav">
+    <div class="brand">trinity<span>-pqc</span> <span style="color:#64748b;font-weight:400;">v1.0.0</span></div>
+    <div class="nav-links">
+      <a href="./lab.html">Live Real-Crypto Browser Studio</a>
+      <a href="./report.html">16-Attack Chaos &amp; Dudect Report</a>
+      <a href="https://github.com/jdishongh3/trinity-pqc">GitHub Repository</a>
+      <a href="https://github.com/jdishongh3">@jdishongh3</a>
+    </div>
+  </nav>
+
+  <section>
+    <div class="eyebrow">100% Pure Modern C++20 &bull; 0 External Crypto Libs &bull; All 3 NIST PQC Standards + OpenSSL 3.6.5 4/4 Live</div>
+    <h1>The Complete <span class="grad">NIST Post-Quantum Trinity</span>, Native PQ-PKI &amp; Live PQ-TLS 1.3</h1>
+    <p class="lead">
+      A <code>419 KB</code> zero-dependency C++20 cryptographic engine implementing <strong>FIPS 202 Keccak</strong>, <strong>FIPS 203 ML-KEM-768</strong>, <strong>FIPS 204 ML-DSA-65</strong>, <strong>FIPS 205 SLH-DSA-SHAKE-128f</strong>, <strong>RFC 7748 X25519</strong>, <strong>RFC 8439 ChaCha20-Poly1305</strong>, native ASN.1 DER <strong>PQ X.509v3 PKI</strong>, live TCP loopback <strong>PQ-TLS 1.3</strong>, and hardware <code>rdtscp</code> Dudect verification — passing <strong>4/4 bilateral OpenSSL 3.6.5 proofs</strong>.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="./lab.html">Launch Real-Crypto Browser Studio &rarr;</a>
+      <a class="btn btn-sec" href="./report.html">View 16-Attack Chaos &amp; Dudect Report</a>
+      <a class="btn btn-sec" href="https://github.com/jdishongh3/trinity-pqc">Inspect C++20 Source on GitHub</a>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">OpenSSL 3.6.5 Proof</div><div class="val">4 / 4 LIVE</div><div class="sub">ML-KEM, ML-DSA, SLH-DSA &amp; X.509</div></div>
+      <div class="kpi"><div class="lbl">External Crypto Libs</div><div class="val">0 Linked</div><div class="sub">419 KB stripped ELF (libc/std++ only)</div></div>
+      <div class="kpi"><div class="lbl">ML-KEM-768 KeyGen</div><div class="val cyan">72.4 &mu;s</div><div class="sub">13,813 ops/s pure C++20</div></div>
+      <div class="kpi"><div class="lbl">ML-DSA-65 Sign+Ver</div><div class="val violet">1.01 ms</div><div class="sub">986 ops/s (3,309B FIPS 204 sig)</div></div>
+      <div class="kpi"><div class="lbl">rdtscp Dudect |t|</div><div class="val">2.15 / 2.01</div><div class="sub">Both &lt; 4.5 (ML-KEM FO &amp; X25519)</div></div>
+      <div class="kpi"><div class="lbl">Sanitizers &amp; Chaos</div><div class="val">16 / 16 PASS</div><div class="sub">GCC 16 &amp; Clang 21 ASan+UBSan</div></div>
+    </div>
+  </section>
+
+  <h2>Six Clean-Room Cryptographic &amp; Protocol Pillars</h2>
+  <div class="grid">
+    <article class="card">
+      <div class="tag">01 &bull; NIST FIPS 203</div>
+      <h3>ML-KEM-768 + Constant-Time FO CCA2</h3>
+      <p>Full <code>Z_3329[X]/(X^256+1)</code> NTT/InvNTT, §7.2 non-canonical modulus validation, and branchless implicit rejection proven constant-time via hardware <code>rdtscp</code> Dudect (<code>|t|=2.15</code>) and live bilateral OpenSSL 3.6.5 interop.</p>
+    </article>
+    <article class="card">
+      <div class="tag">02 &bull; NIST FIPS 204</div>
+      <h3>ML-DSA-65 (Dilithium-3)</h3>
+      <p>Complete 8-layer NTT over <code>q=8380417</code>, <code>Power2Round</code>, <code>Decompose</code>, <code>MakeHint</code>/<code>UseHint</code>, §5.2 context domain separation, and strict §7.2 hint/norm checks (<code>1,952 B</code> pk / <code>3,309 B</code> sig) verified bilaterally against OpenSSL 3.6.5.</p>
+    </article>
+    <article class="card">
+      <div class="tag">03 &bull; NIST FIPS 205</div>
+      <h3>SLH-DSA-SHAKE-128f (SPHINCS+)</h3>
+      <p>Zero-lattice-assumption stateless hash-based signatures (<code>h=66</code>, <code>d=22</code> Hypertree layers, 33 <code>FORS</code> trees, <code>WOTS+</code>, 32B <code>ADRS</code>, <code>32 B</code> pk / <code>17,088 B</code> sig) serving as our offline PQ Root CA — verified bilaterally against OpenSSL 3.6.5.</p>
+    </article>
+    <article class="card">
+      <div class="tag">04 &bull; Native ASN.1 DER PKI</div>
+      <h3>OpenSSL-Verifiable PQ X.509v3 Chains</h3>
+      <p>From-scratch RFC 5280 + IETF LAMPS DER encoder &amp; strict verifier minting <code>SLH-DSA-SHAKE-128f</code> Root CAs signing <code>ML-DSA-65</code> Leaf Certs — validated directly by <code>openssl verify -CAfile root.pem leaf.pem</code>.</p>
+    </article>
+    <article class="card">
+      <div class="tag">05 &bull; Live TCP Wire Transport</div>
+      <h3>Mutual-Auth PQ-TLS 1.3 Loopback</h3>
+      <p>Real POSIX TCP sockets running <code>X25519MLKEM768</code> hybrid key exchange, <code>ML-DSA-65</code> mutual-auth transcript signing, and from-scratch RFC 8439 <code>ChaCha20-Poly1305</code> framed records defeating live MITM, downgrade, tamper &amp; replay attacks.</p>
+    </article>
+    <article class="card">
+      <div class="tag">06 &bull; Real-Crypto Browser Studio</div>
+      <h3>Zero-CDN OpenSSL-Compatible Lab</h3>
+      <p>The <a href="./lab.html" style="color:var(--cyan);">interactive browser studio</a> runs real FIPS 203 <code>ML-KEM-768</code>, FIPS 204 <code>ML-DSA-65</code>, and ASN.1 DER X.509v3 cert minting locally — download any <code>.pem</code> and verify it with OpenSSL 3.5+.</p>
+    </article>
+  </div>
+
+  <h2>Measured C++20 Benchmarks (GCC 16 &bull; -O3 &bull; Linux x86_64)</h2>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Operation</th><th>Avg Latency</th><th>Throughput</th><th>Standard / Scope</th></tr></thead>
+      <tbody>
+        <tr><td><code>ML-KEM-768 KeyGen</code></td><td><code>72.4 &mu;s</code></td><td><code>13,813 ops/s</code></td><td>NIST FIPS 203 (<code>1,184 B</code> EK)</td></tr>
+        <tr><td><code>ML-KEM-768 Encaps + Decaps</code></td><td><code>159.4 &mu;s</code></td><td><code>6,274 ops/s</code></td><td>NIST FIPS 203 + constant-time FO CCA2</td></tr>
+        <tr><td><code>ML-DSA-65 KeyGen</code></td><td><code>296.8 &mu;s</code></td><td><code>3,369 ops/s</code></td><td>NIST FIPS 204 (<code>1,952 B</code> PK / <code>4,032 B</code> SK)</td></tr>
+        <tr><td><code>ML-DSA-65 Sign + Verify</code></td><td><code>1.01 ms</code></td><td><code>986 ops/s</code></td><td>NIST FIPS 204 (<code>3,309 B</code> sig, rejection loop)</td></tr>
+        <tr><td><code>X25519MLKEM768 Hybrid KEX</code></td><td><code>1.59 ms</code></td><td><code>631 ops/s</code></td><td>RFC 7748 X25519 + FIPS 203 ML-KEM-768</td></tr>
+        <tr><td><code>SLH-DSA-128f Verify</code></td><td><code>6.11 ms</code></td><td><code>164 ops/s</code></td><td>NIST FIPS 205 (33 FORS + 22-layer Hypertree)</td></tr>
+        <tr><td><code>Live TCP PQ-TLS 1.3 mTLS</code></td><td><code>74.3 ms</code></td><td><code>13.5 ops/s</code></td><td>Real TCP sockets + SLH-DSA X.509 + ML-DSA + AEAD</td></tr>
+        <tr><td><code>SLH-DSA-128f Sign</code></td><td><code>116.7 ms</code></td><td><code>8.6 ops/s</code></td><td>NIST FIPS 205 Root CA offline signing (<code>17,088 B</code>)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Quick Verification CLI</h2>
+  <div class="arch-box">git clone https://github.com/jdishongh3/trinity-pqc.git &amp;&amp; cd trinity-pqc
+make check                                      # GCC Release + ASan/UBSan + 16-attack chaos + bench
+./trinity-pqc openssl-interop                   # live 4-way OpenSSL 3.6.5 bilateral oracle proof
+./trinity-pqc mint-pki --out /tmp/pki           # emit SLH-DSA-128f Root CA &amp; ML-DSA-65 Leaf PEMs
+openssl verify -CAfile /tmp/pki/trinity_root_slhdsa128f.pem /tmp/pki/trinity_leaf_mldsa65.pem</div>
+
+  <footer class="footer">
+    <div>Built by <strong>Jacob William Dishongh</strong> (<a href="https://github.com/jdishongh3">@jdishongh3</a>) &bull; Author of <em>The Trajectory Gap</em> (ISBN 979-8-1541-3749-9)</div>
+    <div><a href="./lab.html">Real-Crypto Studio</a> &bull; <a href="./report.html">Chaos &amp; Dudect Report</a> &bull; <a href="https://github.com/jdishongh3/trinity-pqc">GitHub</a></div>
+  </footer>
+</main>
+</body>
+</html>
